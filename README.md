@@ -6,7 +6,18 @@
 
 By [Ze Liu](https://github.com/zeliu98/)\*, [Jia Ning](https://github.com/hust-nj)\*, [Yue Cao](http://yue-cao.me),  [Yixuan Wei](https://github.com/weiyx16), [Zheng Zhang](https://stupidzz.github.io/), [Stephen Lin](https://scholar.google.com/citations?user=c3PYmxUAAAAJ&hl=en) and [Han Hu](https://ancientmooner.github.io/).
 
-This repo is the official implementation of ["Video Swin Transformer"](https://arxiv.org/abs/2106.13230). It is based on [mmaction2](https://github.com/open-mmlab/mmaction2).
+This repository preserves the original implementation of [Video Swin Transformer](https://arxiv.org/abs/2106.13230), based on [MMAction2](https://github.com/open-mmlab/mmaction2), together with local installation notes, dataset illustrations, and project reports. The original implementation and research are credited to the authors above; see the [upstream repository](https://github.com/SwinTransformer/Video-Swin-Transformer).
+
+**Resources:** [Research paper](https://arxiv.org/abs/2106.13230) · [Model checkpoints](#results-and-models) · [Installation](#installation) · [Project documentation](#project-documentation) · [License](LICENSE)
+
+## Contents
+
+- [Introduction](#introduction)
+- [Results and models](#results-and-models)
+- [Project documentation](#project-documentation)
+- [Usage](#usage)
+- [Citation](#citation)
+- [Other links](#other-links)
 
 ## Updates
 
@@ -19,7 +30,13 @@ This repo is the official implementation of ["Video Swin Transformer"](https://a
 
 ![teaser](figures/teaser.png)
 
+### Architecture at a glance
+
+Video Swin extends the image-domain Swin Transformer to spatiotemporal inputs. It uses local 3D window attention, shifted windows to exchange information across neighboring regions, and a hierarchical representation. Image-pretrained weights can be adapted to video recognition.
+
 ## Results and Models
+
+The tables below reproduce the original model-zoo results, not new measurements from this repository. The headline paper results above may use different experimental settings. Top-1 and top-5 accuracy are percentages; parameter counts and FLOPs are retained as reported.
 
 ### Kinetics 400
 
@@ -47,6 +64,30 @@ This repo is the official implementation of ["Video Swin Transformer"](https://a
 - **Pre-trained image models can be downloaded from [Swin Transformer for ImageNet Classification](https://github.com/microsoft/Swin-Transformer)**.
 - The pre-trained model of SSv2 could be downloaded at [github](https://github.com/SwinTransformer/storage/releases/download/v1.0.4/swin_base_patch244_window1677_kinetics400_22k.pth)/[baidu](https://pan.baidu.com/s/1ZnJuX7-x2BflDKHpuvdLUg).
 - Access code for baidu is `swin`.
+
+## Project documentation
+
+| Resource | Description |
+| --- | --- |
+| [Final report](Final%20Report.docx) | Project report |
+| [Code execution report](Video%20Swin%20Transformer-Report%28code_run_documentation%29.docx) | Documentation of code execution |
+| [Video Swin Transformer PDF](Video%20Swin%20Transformer.pdf) | Archived PDF reference |
+| [Installation screenshots](Installation/) | Environment and dependency setup records |
+| [Dataset illustrations](Data%20Repersenting/) | Kinetics and Something-Something examples |
+| [Installation error records](Errors/) | Historical dependency and setup errors |
+
+These files are historical project artifacts. They are not evidence of newly reproduced benchmark scores.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [configs/recognition/swin/](configs/recognition/swin/) | Video Swin model and dataset configurations |
+| [mmaction/](mmaction/) | Model, dataset and training framework implementation |
+| [tools/](tools/) | Training and evaluation entry points |
+| [demo/](demo/) | Single-video recognition utilities |
+| [docs/](docs/) | Setup and dataset documentation |
+| [tests/](tests/) | Existing test suite |
 
 ## Usage
 
