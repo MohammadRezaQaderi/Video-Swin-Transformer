@@ -6,7 +6,19 @@
 
 By [Ze Liu](https://github.com/zeliu98/)\*, [Jia Ning](https://github.com/hust-nj)\*, [Yue Cao](http://yue-cao.me),  [Yixuan Wei](https://github.com/weiyx16), [Zheng Zhang](https://stupidzz.github.io/), [Stephen Lin](https://scholar.google.com/citations?user=c3PYmxUAAAAJ&hl=en) and [Han Hu](https://ancientmooner.github.io/).
 
-This repo is the official implementation of ["Video Swin Transformer"](https://arxiv.org/abs/2106.13230). It is based on [mmaction2](https://github.com/open-mmlab/mmaction2).
+This repository preserves the original implementation of [Video Swin Transformer](https://arxiv.org/abs/2106.13230), based on [MMAction2](https://github.com/open-mmlab/mmaction2), together with local installation notes, dataset illustrations, and project reports. The original implementation and research are credited to the authors above; see the [upstream repository](https://github.com/SwinTransformer/Video-Swin-Transformer).
+
+**Resources:** [Research paper](https://arxiv.org/abs/2106.13230) · [Model checkpoints](#results-and-models) · [Installation](#installation) · [Project documentation](#project-documentation) · [License](LICENSE)
+
+## Contents
+
+- [Introduction](#introduction)
+- [Results and models](#results-and-models)
+- [Project documentation](#project-documentation)
+- [Repository layout](#repository-layout)
+- [Usage](#usage)
+- [Citation](#citation)
+- [Other links](#other-links)
 
 ## Updates
 
@@ -19,7 +31,13 @@ This repo is the official implementation of ["Video Swin Transformer"](https://a
 
 ![teaser](figures/teaser.png)
 
+### Architecture at a glance
+
+Video Swin extends the image-domain Swin Transformer to spatiotemporal inputs. It uses local 3D window attention, shifted windows to exchange information across neighboring regions, and a hierarchical representation. Image-pretrained weights can be adapted to video recognition.
+
 ## Results and Models
+
+The tables below reproduce the original model-zoo results, not new measurements from this repository. The headline paper results above may use different experimental settings. Top-1 and top-5 accuracy are percentages; parameter counts and FLOPs are retained as reported.
 
 ### Kinetics 400
 
@@ -48,33 +66,92 @@ This repo is the official implementation of ["Video Swin Transformer"](https://a
 - The pre-trained model of SSv2 could be downloaded at [github](https://github.com/SwinTransformer/storage/releases/download/v1.0.4/swin_base_patch244_window1677_kinetics400_22k.pth)/[baidu](https://pan.baidu.com/s/1ZnJuX7-x2BflDKHpuvdLUg).
 - Access code for baidu is `swin`.
 
+## Project documentation
+
+| Resource | Description |
+| --- | --- |
+| [Final report](Final%20Report.docx) | Project report |
+| [Code execution report](Video%20Swin%20Transformer-Report%28code_run_documentation%29.docx) | Documentation of code execution |
+| [Video Swin Transformer PDF](Video%20Swin%20Transformer.pdf) | Archived PDF reference |
+| [Installation screenshots](Installation/) | Environment and dependency setup records |
+| [Dataset illustrations](Data%20Repersenting/) | Kinetics and Something-Something examples |
+| [Installation error records](Errors/) | Historical dependency and setup errors |
+
+These files are historical project artifacts. They are not evidence of newly reproduced benchmark scores.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [configs/recognition/swin/](configs/recognition/swin/) | Video Swin model and dataset configurations |
+| [mmaction/](mmaction/) | Model, dataset and training framework implementation |
+| [tools/](tools/) | Training and evaluation entry points |
+| [demo/](demo/) | Single-video recognition utilities |
+| [docs/](docs/) | Setup and dataset documentation |
+| [tests/](tests/) | Existing test suite |
+
 ## Usage
 
-###  Installation
+### Installation
 
-Please refer to [install.md](docs/install.md) for installation.
+Clone this repository and run the commands below from its root directory.
+
+```bash
+git clone https://github.com/MohammadRezaQaderi/Video-Swin-Transformer.git
+cd Video-Swin-Transformer
+```
+
+Follow the [installation guide](docs/install.md) to create a compatible environment. This snapshot uses the legacy MMAction2/MMCV stack from 2021; current MMAction2, MMCV and PyTorch releases are not assumed to be compatible. Use an isolated environment and check the CUDA/PyTorch/MMCV combination before installing.
 
 We also provide docker file [cuda10.1](docker/docker_10.1) ([image url](https://hub.docker.com/layers/ninja0/mmdet/pytorch1.7.1-py37-cuda10.1-openmpi-mmcv1.3.3-apex-timm/images/sha256-06d745934cb255e7fdf4fa55c47b192c81107414dfb3d0bc87481ace50faf90b?context=repo)) and [cuda11.0](docker/docker_11.0) ([image url](https://hub.docker.com/layers/ninja0/mmdet/pytorch1.7.1-py37-cuda11.0-openmpi-mmcv1.3.3-apex-timm/images/sha256-79ec3ec5796ca154a66d85c50af5fa870fcbc48357c35ee8b612519512f92828?context=repo)) for convenient usage.
 
-###  Data Preparation
+### Data preparation
 
-Please refer to [data_preparation.md](docs/data_preparation.md) for a general knowledge of data preparation.
-The supported datasets are listed in [supported_datasets.md](docs/supported_datasets.md).
+See [dataset preparation](docs/data_preparation.md) and [supported datasets](docs/supported_datasets.md). For example, the included Swin-T Kinetics-400 configuration expects the following paths by default:
+
+```text
+data/kinetics400/
+├── train/
+├── val/
+├── kinetics400_train_list.txt
+└── kinetics400_val_list.txt
+```
+
+The annotation files contain video paths relative to their dataset root and integer class labels. Adjust the configuration if your dataset uses a different layout. Datasets and pretrained weights must be obtained separately.
 
 
 ### Inference
-```
-# single-gpu testing
-python tools/test.py <CONFIG_FILE> <CHECKPOINT_FILE> --eval top_k_accuracy
 
-# multi-gpu testing
-bash tools/dist_test.sh <CONFIG_FILE> <CHECKPOINT_FILE> <GPU_NUM> --eval top_k_accuracy
+#### Single-video demo
+
+Download the Swin-T Kinetics-400 checkpoint from the model table, save it as `checkpoints/swin_tiny_patch244_window877_kinetics400_1k.pth`, and run:
+
+```bash
+CONFIG=configs/recognition/swin/swin_tiny_patch244_window877_kinetics400_1k.py
+CHECKPOINT=checkpoints/swin_tiny_patch244_window877_kinetics400_1k.pth
+python demo/demo.py "$CONFIG" "$CHECKPOINT" demo/demo.mp4 demo/label_map_k400.txt --device cuda:0
 ```
+
+The demo prints the five highest-scoring action labels. Use a checkpoint and label map from the same dataset. See the [demo documentation](demo/README.md) for additional options.
+
+#### Dataset evaluation
+
+Once the dataset and matching checkpoint are available:
+
+```bash
+# Single GPU
+python tools/test.py "$CONFIG" "$CHECKPOINT" --eval top_k_accuracy
+
+# Distributed evaluation (8 GPUs)
+bash tools/dist_test.sh "$CONFIG" "$CHECKPOINT" 8 --eval top_k_accuracy
+```
+
+The dataset must match the configuration. These examples describe the existing CLI and have not been newly executed as part of this documentation update.
 
 ### Training
 
-To train a video recognition model with pre-trained image models (for Kinetics-400 and Kineticc-600 datasets), run:
-```
+To train a video recognition model with pre-trained image models (for Kinetics-400 and Kinetics-600 datasets), run:
+```bash
 # single-gpu training
 python tools/train.py <CONFIG_FILE> --cfg-options model.backbone.pretrained=<PRETRAIN_MODEL> [model.backbone.use_checkpoint=True] [other optional arguments]
 
@@ -82,12 +159,12 @@ python tools/train.py <CONFIG_FILE> --cfg-options model.backbone.pretrained=<PRE
 bash tools/dist_train.sh <CONFIG_FILE> <GPU_NUM> --cfg-options model.backbone.pretrained=<PRETRAIN_MODEL> [model.backbone.use_checkpoint=True] [other optional arguments]
 ```
 For example, to train a `Swin-T` model for Kinetics-400 dataset  with  8 gpus, run:
-```
-bash tools/dist_train.sh configs/recognition/swin/swin_tiny_patch244_window877_kinetics400_1k.py 8 --cfg-options model.backbone.pretrained=<PRETRAIN_MODEL> 
+```bash
+bash tools/dist_train.sh configs/recognition/swin/swin_tiny_patch244_window877_kinetics400_1k.py 8 --cfg-options model.backbone.pretrained=<PRETRAIN_MODEL>
 ```
 
 To train a video recognizer with pre-trained video models (for Something-Something v2 datasets), run:
-```
+```bash
 # single-gpu training
 python tools/train.py <CONFIG_FILE> --cfg-options load_from=<PRETRAIN_MODEL> [model.backbone.use_checkpoint=True] [other optional arguments]
 
@@ -95,9 +172,11 @@ python tools/train.py <CONFIG_FILE> --cfg-options load_from=<PRETRAIN_MODEL> [mo
 bash tools/dist_train.sh <CONFIG_FILE> <GPU_NUM> --cfg-options load_from=<PRETRAIN_MODEL> [model.backbone.use_checkpoint=True] [other optional arguments]
 ```
 For example, to train a `Swin-B` model for SSv2 dataset with 8 gpus, run:
-```
+```bash
 bash tools/dist_train.sh configs/recognition/swin/swin_base_patch244_window1677_sthv2.py 8 --cfg-options load_from=<PRETRAIN_MODEL>
 ```
+
+Replace the placeholders with real configuration/checkpoint paths and GPU counts. Square brackets indicate optional arguments, not literal shell syntax. Image initialization (`model.backbone.pretrained`) and video checkpoint initialization (`load_from`) are different workflows.
 
 **Note:** `use_checkpoint` is used to save GPU memory. Please refer to [this page](https://pytorch.org/docs/stable/checkpoint.html) for more details.
 

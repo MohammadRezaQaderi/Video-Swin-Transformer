@@ -1,6 +1,8 @@
 # Installation
 
-We provide some tips for MMAction2 installation in this file.
+This guide documents the legacy MMAction2 installation workflow retained in this repository. The Python, PyTorch, CUDA and MMCV examples reflect the original software generation, not a validated modern environment. Prefer a dedicated environment and the matching historical dependencies; do not install the newest releases blindly.
+
+Linux is the upstream-supported platform. The [local installation screenshots](../Installation/) and [error records](../Errors/) document historical experiments, including Windows setup attempts, rather than a guarantee of compatibility.
 
 <!-- TOC -->
 
@@ -12,22 +14,23 @@ We provide some tips for MMAction2 installation in this file.
 - [A from-scratch setup script](#a-from-scratch-setup-script)
 - [Developing with multiple MMAction2 versions](#developing-with-multiple-mmaction2-versions)
 - [Verification](#verification)
+- [Troubleshooting](#troubleshooting)
 
 <!-- TOC -->
 
 ## Requirements
 
-- Linux (Windows is not officially supported) ## use windows
-- Python 3.6+ ## done
-- PyTorch 1.3+ ## done
-- CUDA 9.2+ (If you build PyTorch from source, CUDA 9.0 is also compatible) ## done
-- GCC 5+ ## 
-- [mmcv](https://github.com/open-mmlab/mmcv) 1.1.1+ ## done
-- Numpy ## done
-- ffmpeg (4.2 is preferred) ## done
-- [decord](https://github.com/dmlc/decord) (optional, 0.4.1+): Install CPU version by `pip install decord==0.4.1` and install GPU version from source ## done
-- [PyAV](https://github.com/mikeboers/PyAV) (optional): `conda install av -c conda-forge -y` ## done
-- [PyTurboJPEG](https://github.com/lilohuang/PyTurboJPEG) (optional): `pip install PyTurboJPEG` ## done
+- Linux (Windows is not officially supported)
+- Python 3.6+
+- PyTorch 1.3+
+- CUDA 9.2+ (If you build PyTorch from source, CUDA 9.0 is also compatible)
+- GCC 5+
+- [mmcv](https://github.com/open-mmlab/mmcv) 1.1.1+
+- Numpy
+- ffmpeg (4.2 is preferred)
+- [decord](https://github.com/dmlc/decord) (optional, 0.4.1+): Install CPU version by `pip install decord==0.4.1` and install GPU version from source
+- [PyAV](https://github.com/mikeboers/PyAV) (optional): `conda install av -c conda-forge -y`
+- [PyTurboJPEG](https://github.com/lilohuang/PyTurboJPEG) (optional): `pip install PyTurboJPEG`
 - [denseflow](https://github.com/open-mmlab/denseflow) (optional): See [here](https://github.com/innerlee/setup) for simple install scripts.
 - [moviepy](https://zulko.github.io/moviepy/) (optional): `pip install moviepy`. See [here](https://zulko.github.io/moviepy/install.html) for official installation. **Note**(according to [this issue](https://github.com/Zulko/moviepy/issues/693)) that:
     1. For Windows users, [ImageMagick](https://www.imagemagick.org/script/index.php) will not be automatically detected by MoviePy,
@@ -50,7 +53,7 @@ If mmcv and mmcv-full are both installed, there will be `ModuleNotFoundError`.
 ## Prepare environment
 
 a. Create a conda virtual environment and activate it.
-## done
+
 ```shell
 conda create -n open-mmlab python=3.7 -y
 conda activate open-mmlab
@@ -80,7 +83,6 @@ conda install pytorch=1.3.1 cudatoolkit=9.2 torchvision=0.4.2 -c pytorch
 ```
 
 If you build PyTorch from source instead of installing the prebuilt package, you can use more CUDA versions such as 9.0.
-## done
 
 ## Install MMAction2
 
@@ -125,15 +127,14 @@ Or directly run
 pip install mmcv-full
 # alternative: pip install mmcv
 ```
-## done to install mmcv
 
 **Important:** You need to run `pip uninstall mmcv` first if you have mmcv installed. If mmcv and mmcv-full are both installed, there will be `ModuleNotFoundError`.
 
-b. Clone the MMAction2 repository.
+b. Clone this Video Swin repository if you have not already done so, and enter its root directory. Installing a separate current MMAction2 checkout would not install this historical implementation.
 
 ```shell
-git clone https://github.com/open-mmlab/mmaction2.git
-cd mmaction2
+git clone https://github.com/MohammadRezaQaderi/Video-Swin-Transformer.git
+cd Video-Swin-Transformer
 ```
 
 c. Install build requirements and then install MMAction2.
@@ -142,7 +143,7 @@ c. Install build requirements and then install MMAction2.
 pip install -r requirements/build.txt
 pip install -v -e .  # or "python setup.py develop"
 ```
-## done again
+
 If you build MMAction2 on macOS, replace the last command with
 
 ```shell
@@ -231,6 +232,17 @@ PYTHONPATH="$(dirname $0)/..":$PYTHONPATH
 
 ## Verification
 
+First check the active interpreter and installed package versions:
+
+```bash
+python --version
+python -m pip --version
+python -c "import torch, mmcv, mmaction; print('PyTorch:', torch.__version__); print('CUDA build:', torch.version.cuda); print('CUDA available:', torch.cuda.is_available()); print('MMCV:', mmcv.__version__); print('MMAction2:', mmaction.__file__)"
+python -m pip check
+```
+
+The PyTorch CUDA build version is not a GPU index. Select `cuda:0` for the first visible GPU or `cpu` for CPU execution when supported.
+
 To verify whether MMAction2 and the required environment are installed correctly,
 we can run sample python codes to initialize a recognizer and inference a demo video:
 
@@ -246,3 +258,18 @@ model = init_recognizer(config_file, device=device)
 # inference the demo video
 inference_recognizer(model, 'demo/demo.mp4', 'demo/label_map_k400.txt')
 ```
+
+## Troubleshooting
+
+| Symptom | Suggested diagnostic |
+| --- | --- |
+| Missing `timm` or `scipy` | Check the active Python environment and install the dependency version compatible with the legacy stack. |
+| MMCV import or compiled-operator failure | Confirm that only the intended MMCV distribution is installed and that its build matches PyTorch and CUDA. |
+| MMCV wheel installation falls back to a source build | Check the wheel index and exact Python, PyTorch and CUDA versions before attempting compilation. |
+| MKL threading conflict involving `libgomp.so.1` | Review the BLAS/OpenMP runtime and threading configuration in the isolated environment. The [historical log](../Errors/mmaction2.txt) records this failure during an MMCV installation. |
+| Invalid CUDA device | Use an available device index, such as `cuda:0`, rather than the toolkit version. |
+| Dataset or checkpoint not found | Run from the repository root and check the paths in the selected model configuration. |
+
+For a reproducibility record, save the commit SHA, Python and package versions, GPU/driver details, model configuration, checkpoint identity, and dataset split. Keep measured results separate from the published model-zoo numbers.
+
+The diagnostics above are documentation guidance; no fresh environment installation or GPU test was performed for this update.
